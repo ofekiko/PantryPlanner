@@ -2,8 +2,7 @@
 
 **Constraint-Driven Multi-Day Meal Planning & Grocery Optimization Engine**
 
-> 🚧 **Work in progress.** The architecture, API contract, and database schema are done. The backend, the MILP solver, and the frontend are being built now. See [Project Roadmap](#project-roadmap--current-status).
-
+> 🚧 **Work in progress.** The architecture, API contract, and database schema are done. The backend and data ingestion are being built now; the MILP solver and the frontend are next. See [Project Roadmap](#project-roadmap--current-status).
 PantryPlanner is a full-stack web application for automating household meal planning and grocery list generation. Instead of static recipe browsing, it uses **Mixed-Integer Linear Programming (MILP)** to build multi-day meal plans. The plans are tailored to each diner's calorie and protein targets, to the pantry inventory already at home (near-expiration items first), to the kitchen appliances available, to kosher rules, and to a weekly budget.
 
 ---
