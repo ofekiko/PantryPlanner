@@ -19,7 +19,7 @@ PantryPlanner is a full-stack web application that automates household meal plan
 ## System Architecture & UI Preview
 
 ### System Component Architecture
-![System Architecture](docs/architecture_diagram.png)
+![System Architecture](docs/Architecture_diagram.png)
 
 ### Interface Workflow (UI Mockups)
 | Profile & Macro Targets | Kitchen & Cooking Schedule | Home Pantry & Expiration |
