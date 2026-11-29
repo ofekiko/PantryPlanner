@@ -59,10 +59,11 @@ CREATE TABLE ingredients (
 );
 
 -- Ingredients a diner does not eat (replaces the old excluded_ingredient_ids JSON column,
--- so every exclusion is a real foreign key).
+-- so every exclusion is a real foreign key). Allergies are hard constraints, dislikes are soft.
 CREATE TABLE diner_exclusions (
     diner_id INT NOT NULL,
     ingredient_id INT NOT NULL,
+    exclusion_type ENUM('Allergy', 'Dislike') NOT NULL DEFAULT 'Allergy',
     PRIMARY KEY (diner_id, ingredient_id),
     FOREIGN KEY (diner_id) REFERENCES diners(diner_id) ON DELETE CASCADE,
     FOREIGN KEY (ingredient_id) REFERENCES ingredients(ingredient_id) ON DELETE CASCADE
@@ -141,6 +142,18 @@ CREATE TABLE slot_portions (
     FOREIGN KEY (diner_id) REFERENCES diners(diner_id) ON DELETE CASCADE
 );
 
+-- An ingredient of a planned meal replaced by an equivalent one (e.g. from the pantry).
+-- The shopping list is recalculated from these substitutions.
+CREATE TABLE slot_substitutions (
+    slot_id INT NOT NULL,
+    original_ingredient_id INT NOT NULL,
+    substitute_ingredient_id INT NOT NULL,
+    PRIMARY KEY (slot_id, original_ingredient_id),
+    FOREIGN KEY (slot_id) REFERENCES meal_slots(slot_id) ON DELETE CASCADE,
+    FOREIGN KEY (original_ingredient_id) REFERENCES ingredients(ingredient_id) ON DELETE RESTRICT,
+    FOREIGN KEY (substitute_ingredient_id) REFERENCES ingredients(ingredient_id) ON DELETE RESTRICT
+);
+
 CREATE TABLE shopping_items (
     shopping_item_id INT AUTO_INCREMENT PRIMARY KEY,
     plan_id INT NOT NULL,
@@ -154,4 +167,20 @@ CREATE TABLE shopping_items (
     CHECK ((packages_to_buy IS NULL) <> (grams_to_buy IS NULL)),
     FOREIGN KEY (plan_id) REFERENCES meal_plans(plan_id) ON DELETE CASCADE,
     FOREIGN KEY (ingredient_id) REFERENCES ingredients(ingredient_id) ON DELETE RESTRICT
+);
+
+-- ---------------------------------------------------------------------------
+-- Daily tracking
+-- ---------------------------------------------------------------------------
+
+-- Off-plan snacks and beverages. Planned meals are tracked by slot_portions.is_eaten.
+CREATE TABLE intake_logs (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    diner_id INT NOT NULL,
+    log_date DATE NOT NULL,
+    item_name VARCHAR(120) NOT NULL,
+    calories INT NOT NULL,
+    protein_g DECIMAL(5,1) NOT NULL DEFAULT 0,
+    logged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (diner_id) REFERENCES diners(diner_id) ON DELETE CASCADE
 );
